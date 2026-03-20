@@ -10,21 +10,19 @@ import (
 // MockRepository 用于测试的模拟仓库
 type MockRepository struct{}
 
-func (m *MockRepository) FindAverage(gender string, age int, crowd string, nutrientName string) (*model.NutrientAverage, error) {
+func (m *MockRepository) FindAverage(gender string, age int, nutrientName string) (*model.NutrientAverage, error) {
 	return &model.NutrientAverage{
 		Gender:       gender,
 		Age:          age,
-		Crowd:        crowd,
 		NutrientName: nutrientName,
 		Average:      70.0,
 	}, nil
 }
 
-func (m *MockRepository) FindVariation(gender string, age int, crowd string, nutrientName string) (*model.NutrientVariation, error) {
+func (m *MockRepository) FindVariation(gender string, age int, nutrientName string) (*model.NutrientVariation, error) {
 	return &model.NutrientVariation{
 		Gender:        gender,
 		Age:           age,
-		Crowd:         crowd,
 		NutrientName:  nutrientName,
 		VariationCoef: 0.15, // 15% 变异系数
 	}, nil
@@ -34,11 +32,11 @@ func TestJudgeDistribution(t *testing.T) {
 	mockRepo := &MockRepository{}
 	service := NewJudgeService(mockRepo)
 
+	// 测试用例：【19岁，男，维生素C】
 	req := &model.JudgeRequest{
 		Gender:       "男",
-		Age:          30,
-		Crowd:        "成年人",
-		NutrientName: "蛋白质",
+		Age:          19,
+		NutrientName: "维生素C",
 	}
 
 	result, err := service.Judge(req)
