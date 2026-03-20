@@ -21,19 +21,19 @@ func NewJudgeService(nutrientRepo repository.NutrientRepository) JudgeService {
 
 func (s *judgeService) Judge(req *model.JudgeRequest) (*model.DistributionResult, error) {
 	// 查询平均摄入量
-	average, err := s.nutrientRepo.FindAverage(req.Gender, req.Age, req.Crowd, req.NutrientName)
+	average, err := s.nutrientRepo.FindAverage(req.Gender, req.Age, req.NutrientName)
 	if err != nil {
 		return nil, errors.New("未找到该人群该营养素的平均摄入数据")
 	}
 
 	// 查询变异系数
-	variation, err := s.nutrientRepo.FindVariation(req.Gender, req.Age, req.Crowd, req.NutrientName)
+	variation, err := s.nutrientRepo.FindVariation(req.Gender, req.Age, req.NutrientName)
 	if err != nil {
 		return nil, errors.New("缺少变异数据")
 	}
 
-	// 计算标准差：均值 * 变异系数
-	stdDev := average.Average * variation.VariationCoef
+	// 计算标准差：均值 * 变异系数（数据库中存储的是百分比，需要除以100）
+	stdDev := average.Average * (variation.VariationCoef / 100)
 
 	// 基于正态假设计算 P5, P50, P95
 	// P50 = 均值
