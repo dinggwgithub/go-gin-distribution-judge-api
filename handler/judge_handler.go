@@ -18,14 +18,14 @@ func NewJudgeHandler(judgeService service.JudgeService) *JudgeHandler {
 
 // JudgeDistribution 判断分布形态
 // @Summary 判断营养素摄入量分布形态
-// @Description 根据人群、性别、年龄和营养素名称，从数据库获取数据并判断分布形态
+// @Description 根据性别、年龄（18岁以上）和营养素名称，从数据库获取数据并判断分布形态。年龄会自动映射到对应的年龄段。
 // @Tags 分布形态判断
 // @Accept json
 // @Produce json
-// @Param request body model.JudgeRequest true "请求参数"
+// @Param request body model.JudgeRequest true "请求参数（示例：19岁，男，维生素C）"
 // @Success 200 {object} model.JudgeResponse{data=model.DistributionResult} "成功响应"
-// @Failure 400 {object} model.JudgeResponse "请求参数错误"
-// @Failure 500 {object} model.JudgeResponse "服务器内部错误"
+// @Failure 400 {object} model.JudgeResponse "请求参数错误（年龄必须≥18岁）"
+// @Failure 500 {object} model.JudgeResponse "服务器内部错误（未找到对应数据）"
 // @Router /distribution/judge [post]
 func (h *JudgeHandler) JudgeDistribution(c *gin.Context) {
 	var req model.JudgeRequest

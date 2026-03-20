@@ -10,23 +10,21 @@ import (
 // MockRepository 用于测试的模拟仓库
 type MockRepository struct{}
 
-func (m *MockRepository) FindAverage(gender string, age int, crowd string, nutrientName string) (*model.NutrientAverage, error) {
+func (m *MockRepository) FindAverage(gender string, age int, nutrientName string) (*model.NutrientAverage, error) {
 	return &model.NutrientAverage{
 		Gender:       gender,
 		Age:          age,
-		Crowd:        crowd,
 		NutrientName: nutrientName,
-		Average:      70.0,
+		Average:      74.3, // 维生素C的平均摄入量
 	}, nil
 }
 
-func (m *MockRepository) FindVariation(gender string, age int, crowd string, nutrientName string) (*model.NutrientVariation, error) {
+func (m *MockRepository) FindVariation(gender string, age int, nutrientName string) (*model.NutrientVariation, error) {
 	return &model.NutrientVariation{
 		Gender:        gender,
 		Age:           age,
-		Crowd:         crowd,
 		NutrientName:  nutrientName,
-		VariationCoef: 0.15, // 15% 变异系数
+		VariationCoef: 80.0, // 80% 变异系数（数据库中存储的百分比值）
 	}, nil
 }
 
@@ -34,11 +32,11 @@ func TestJudgeDistribution(t *testing.T) {
 	mockRepo := &MockRepository{}
 	service := NewJudgeService(mockRepo)
 
+	// 测试用例：19岁，男，维生素C
 	req := &model.JudgeRequest{
 		Gender:       "男",
-		Age:          30,
-		Crowd:        "成年人",
-		NutrientName: "蛋白质",
+		Age:          19,
+		NutrientName: "维生素C",
 	}
 
 	result, err := service.Judge(req)
@@ -47,21 +45,21 @@ func TestJudgeDistribution(t *testing.T) {
 	assert.NotNil(t, result)
 
 	// 验证计算结果
-	// 均值 = 70, 标准差 = 70 * 0.15 = 10.5
-	// P5 = 70 - 1.645 * 10.5 ≈ 52.73
-	// P50 = 70
-	// P95 = 70 + 1.645 * 10.5 ≈ 87.27
-	assert.InDelta(t, 52.73, result.P5, 0.1)
-	assert.Equal(t, 70.0, result.P50)
-	assert.InDelta(t, 87.27, result.P95, 0.1)
+	// 均值 = 74.3, 变异系数 = 80%, 标准差 = 74.3 * 0.8 = 59.44
+	// P5 = 74.3 - 1.645 * 59.44 ≈ 0 (为负数，被截断为0)
+	// P50 = 74.3
+	// P95 = 74.3 + 1.645 * 59.44 ≈ 172.08
+	assert.Equal(t, 0.0, result.P5)
+	assert.Equal(t, 74.3, result.P50)
+	assert.InDelta(t, 172.08, result.P95, 0.1)
 
-	// R1 = (70 - 52.73) / 70 ≈ 0.2467
-	// R2 = (87.27 - 70) / 70 ≈ 0.2467
-	// R3 = 0.2467 / 0.2467 = 1.0 → 近似对称（正态分布）
-	assert.InDelta(t, 0.2467, result.R1, 0.001)
-	assert.InDelta(t, 0.2467, result.R2, 0.001)
-	assert.InDelta(t, 1.0, result.R3, 0.001)
-	assert.Equal(t, "近似对称（正态分布）", result.DistributionType)
+	// R1 = (74.3 - 0) / 74.3 = 1.0
+	// R2 = (172.08 - 74.3) / 74.3 ≈ 1.316
+	// R3 = 1.316 / 1.0 = 1.316 → 轻度负偏态
+	assert.InDelta(t, 1.0, result.R1, 0.001)
+	assert.InDelta(t, 1.316, result.R2, 0.001)
+	assert.InDelta(t, 1.316, result.R3, 0.001)
+	assert.Equal(t, "轻度负偏态", result.DistributionType)
 }
 
 func TestJudgeDistributionType(t *testing.T) {
