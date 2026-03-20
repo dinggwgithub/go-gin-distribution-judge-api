@@ -7,26 +7,23 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// MockRepository 用于测试的模拟仓库
 type MockRepository struct{}
 
-func (m *MockRepository) FindAverage(gender string, age int, crowd string, nutrientName string) (*model.NutrientAverage, error) {
+func (m *MockRepository) FindAverage(gender string, age int, nutrientName string) (*model.NutrientAverage, error) {
 	return &model.NutrientAverage{
-		Gender:       gender,
-		Age:          age,
-		Crowd:        crowd,
-		NutrientName: nutrientName,
-		Average:      70.0,
+		Gender:        gender,
+		Age:           age,
+		NutrientName:  nutrientName,
+		NationalTotal: 70.0,
 	}, nil
 }
 
-func (m *MockRepository) FindVariation(gender string, age int, crowd string, nutrientName string) (*model.NutrientVariation, error) {
+func (m *MockRepository) FindVariation(gender string, age int, nutrientName string) (*model.NutrientVariation, error) {
 	return &model.NutrientVariation{
-		Gender:        gender,
-		Age:           age,
-		Crowd:         crowd,
-		NutrientName:  nutrientName,
-		VariationCoef: 0.15, // 15% 变异系数
+		Gender:       gender,
+		Age:          age,
+		NutrientName: nutrientName,
+		CvValue:      15.0,
 	}, nil
 }
 
@@ -36,9 +33,8 @@ func TestJudgeDistribution(t *testing.T) {
 
 	req := &model.JudgeRequest{
 		Gender:       "男",
-		Age:          30,
-		Crowd:        "成年人",
-		NutrientName: "蛋白质",
+		Age:          19,
+		NutrientName: "维生素C",
 	}
 
 	result, err := service.Judge(req)
@@ -46,18 +42,10 @@ func TestJudgeDistribution(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, result)
 
-	// 验证计算结果
-	// 均值 = 70, 标准差 = 70 * 0.15 = 10.5
-	// P5 = 70 - 1.645 * 10.5 ≈ 52.73
-	// P50 = 70
-	// P95 = 70 + 1.645 * 10.5 ≈ 87.27
 	assert.InDelta(t, 52.73, result.P5, 0.1)
 	assert.Equal(t, 70.0, result.P50)
 	assert.InDelta(t, 87.27, result.P95, 0.1)
 
-	// R1 = (70 - 52.73) / 70 ≈ 0.2467
-	// R2 = (87.27 - 70) / 70 ≈ 0.2467
-	// R3 = 0.2467 / 0.2467 = 1.0 → 近似对称（正态分布）
 	assert.InDelta(t, 0.2467, result.R1, 0.001)
 	assert.InDelta(t, 0.2467, result.R2, 0.001)
 	assert.InDelta(t, 1.0, result.R3, 0.001)

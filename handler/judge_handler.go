@@ -18,7 +18,7 @@ func NewJudgeHandler(judgeService service.JudgeService) *JudgeHandler {
 
 // JudgeDistribution 判断分布形态
 // @Summary 判断营养素摄入量分布形态
-// @Description 根据人群、性别、年龄和营养素名称，从数据库获取数据并判断分布形态
+// @Description 根据性别、年龄和营养素名称，从数据库获取数据并判断分布形态（年龄需>=18岁）
 // @Tags 分布形态判断
 // @Accept json
 // @Produce json
