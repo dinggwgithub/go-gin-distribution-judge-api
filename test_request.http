@@ -6,9 +6,8 @@ Content-Type: application/json
 
 {
     "gender": "男",
-    "age": 30,
-    "crowd": "成年人",
-    "nutrient_name": "蛋白质"
+    "age": 19,
+    "nutrient_name": "维生素C"
 }
 
 ### 响应示例（成功）：

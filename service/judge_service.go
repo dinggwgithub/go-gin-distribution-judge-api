@@ -20,38 +20,27 @@ func NewJudgeService(nutrientRepo repository.NutrientRepository) JudgeService {
 }
 
 func (s *judgeService) Judge(req *model.JudgeRequest) (*model.DistributionResult, error) {
-	// 查询平均摄入量
-	average, err := s.nutrientRepo.FindAverage(req.Gender, req.Age, req.Crowd, req.NutrientName)
+	average, err := s.nutrientRepo.FindAverage(req.Gender, req.Age, req.NutrientName)
 	if err != nil {
-		return nil, errors.New("未找到该人群该营养素的平均摄入数据")
+		return nil, errors.New("未找到该年龄该营养素的平均摄入数据")
 	}
 
-	// 查询变异系数
-	variation, err := s.nutrientRepo.FindVariation(req.Gender, req.Age, req.Crowd, req.NutrientName)
+	variation, err := s.nutrientRepo.FindVariation(req.Gender, req.Age, req.NutrientName)
 	if err != nil {
 		return nil, errors.New("缺少变异数据")
 	}
 
-	// 计算标准差：均值 * 变异系数
-	stdDev := average.Average * variation.VariationCoef
+	cvValue := variation.CvValue / 100
+	stdDev := average.NationalTotal * cvValue
 
-	// 基于正态假设计算 P5, P50, P95
-	// P50 = 均值
-	// P5 = 均值 - 1.645 * 标准差 (正态分布下5%分位数对应的Z值)
-	// P95 = 均值 + 1.645 * 标准差 (正态分布下95%分位数对应的Z值)
-	p50 := average.Average
+	p50 := average.NationalTotal
 	p5 := p50 - 1.645*stdDev
 	p95 := p50 + 1.645*stdDev
 
-	// 确保分位数不为负数
 	if p5 < 0 {
 		p5 = 0
 	}
 
-	// 计算 R1, R2, R3
-	// R1 = (P50 - P5) / P50
-	// R2 = (P95 - P50) / P50
-	// R3 = R2 / R1
 	var r1, r2, r3 float64
 	if p50 > 0 {
 		r1 = (p50 - p5) / p50
@@ -61,7 +50,6 @@ func (s *judgeService) Judge(req *model.JudgeRequest) (*model.DistributionResult
 		}
 	}
 
-	// 判断分布形态
 	distributionType := judgeDistributionType(r3)
 
 	return &model.DistributionResult{
