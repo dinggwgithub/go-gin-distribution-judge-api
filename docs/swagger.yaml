@@ -1,0 +1,101 @@
+basePath: /api
+definitions:
+  model.DistributionResult:
+    properties:
+      distribution_type:
+        example: 正态分布
+        type: string
+      p5:
+        example: 50.5
+        type: number
+      p50:
+        example: 70.2
+        type: number
+      p95:
+        example: 95.8
+        type: number
+      r1:
+        example: 0.35
+        type: number
+      r2:
+        example: 0.65
+        type: number
+      r3:
+        example: 1.35
+        type: number
+    type: object
+  model.JudgeRequest:
+    properties:
+      age:
+        example: 30
+        maximum: 120
+        minimum: 1
+        type: integer
+      crowd:
+        example: 成年人
+        type: string
+      gender:
+        example: 男
+        type: string
+      nutrient_name:
+        example: 蛋白质
+        type: string
+    required:
+    - age
+    - crowd
+    - gender
+    - nutrient_name
+    type: object
+  model.JudgeResponse:
+    properties:
+      code:
+        example: 200
+        type: integer
+      data: {}
+      message:
+        example: success
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: 基于数据库数据判断营养素摄入量分布形态的 API
+  title: 分布形态判断 API
+  version: "1.0"
+paths:
+  /distribution/judge:
+    post:
+      consumes:
+      - application/json
+      description: 根据人群、性别、年龄和营养素名称，从数据库获取数据并判断分布形态
+      parameters:
+      - description: 请求参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.JudgeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/model.JudgeResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.DistributionResult'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/model.JudgeResponse'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/model.JudgeResponse'
+      summary: 判断营养素摄入量分布形态
+      tags:
+      - 分布形态判断
+swagger: "2.0"

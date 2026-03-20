@@ -1,0 +1,33 @@
+### 测试分布形态判断 API
+### 请确保数据库中有对应的数据表 nutrient_average 和 nutrient_variation
+
+POST http://localhost:8080/api/distribution/judge
+Content-Type: application/json
+
+{
+    "gender": "男",
+    "age": 30,
+    "crowd": "成年人",
+    "nutrient_name": "蛋白质"
+}
+
+### 响应示例（成功）：
+{
+    "code": 200,
+    "message": "success",
+    "data": {
+        "p5": 52.73,
+        "p50": 70.0,
+        "p95": 87.27,
+        "r1": 0.2468,
+        "r2": 0.2468,
+        "r3": 1.0,
+        "distribution_type": "近似对称（正态分布）"
+    }
+}
+
+### 响应示例（缺少变异数据）：
+{
+    "code": 200,
+    "message": "缺少变异数据"
+}
