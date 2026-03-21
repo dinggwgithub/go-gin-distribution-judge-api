@@ -22,10 +22,10 @@ type NutrientVariation struct {
 
 // JudgeRequest 分布形态判断请求参数
 type JudgeRequest struct {
-	Gender       string `json:"gender" binding:"required" example:"男"`
-	Age          int    `json:"age" binding:"required,min=1,max=120" example:"30"`
-	Crowd        string `json:"crowd" binding:"required" example:"成年人"`
-	NutrientName string `json:"nutrient_name" binding:"required" example:"蛋白质"`
+	Gender       string `json:"gender" binding:"required" validate:"required" example:"男"`
+	Age          int    `json:"age" binding:"required,min=1,max=120" validate:"required,min=1,max=120" example:"30"`
+	Crowd        string `json:"crowd" binding:"required" validate:"required" example:"成年人"`
+	NutrientName string `json:"nutrient_name" binding:"required" validate:"required" example:"蛋白质"`
 }
 
 // JudgeResponse 分布形态判断响应
