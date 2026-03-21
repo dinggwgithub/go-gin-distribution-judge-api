@@ -33,13 +33,15 @@ func (s *judgeService) Judge(req *model.JudgeRequest) (*model.DistributionResult
 	}
 
 	// 计算标准差：均值 * 变异系数
-	stdDev := average.Average * variation.VariationCoef
+	avgValue := average.Average()
+	varCoef := variation.VariationCoef()
+	stdDev := avgValue * varCoef
 
 	// 基于正态假设计算 P5, P50, P95
 	// P50 = 均值
 	// P5 = 均值 - 1.645 * 标准差 (正态分布下5%分位数对应的Z值)
 	// P95 = 均值 + 1.645 * 标准差 (正态分布下95%分位数对应的Z值)
-	p50 := average.Average
+	p50 := avgValue
 	p5 := p50 - 1.645*stdDev
 	p95 := p50 + 1.645*stdDev
 
