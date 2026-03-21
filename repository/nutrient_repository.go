@@ -30,8 +30,8 @@ func (r *nutrientRepository) FindAverage(gender string, age int, crowd string, n
 
 func (r *nutrientRepository) FindVariation(gender string, age int, crowd string, nutrientName string) (*model.NutrientVariation, error) {
 	var variation model.NutrientVariation
-	err := r.db.Where("gender = ? AND age = ? AND crowd = ? AND nutrient_name = ?",
-		gender, age, crowd, nutrientName).First(&variation).Error
+	err := r.db.Where("gender = ? AND age = ? AND nutrient_name = ?",
+		gender, age, nutrientName).First(&variation).Error
 	if err != nil {
 		return nil, err
 	}
